@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motion kit demo</title>
+<meta name="description" content="Every effect in the website motion kit, with working markup.">
 <link rel="stylesheet" href="motion.css">
 <style>
   body { margin: 0; font: 16px/1.6 system-ui, sans-serif; background: var(--m-bg); color: var(--m-ink); overflow-x: clip; }
@@ -15,24 +16,21 @@
   .card { background: var(--m-surface); border: 1px solid var(--m-line); border-radius: 18px; padding: 24px; color: inherit; text-decoration: none; display: block; }
   .m-spot.card { z-index: 0; }
   .tall { min-height: 300px; }
-  .m-track-card { width: min(420px, 78vw); min-height: 220px; }
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; align-items: center; padding: 0 8vw; }
   .art { border-radius: 16px; aspect-ratio: 16/10; width: 100%; }
   .row { display: block; padding: 20px 0; border-bottom: 1px solid var(--m-line); font-size: 26px; font-weight: 700; }
-  .words { font-size: clamp(26px, 4vw, 52px); line-height: 1.3; max-width: 900px; margin: auto; padding: 0 8vw; }
-  .orb { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--m-primary), var(--m-warm)); }
   header .m-nav { max-width: 100%; overflow-x: auto; }
   .dark { --m-bg: #150e22; --m-ink: #f1eafa; --m-surface: #1e1530; --m-line: #3a2a58; }
 </style>
 </head>
-<body>
+<body data-frame>
 <div class="m-progress"></div>
-<header data-chrome>
-  <strong>Motion kit</strong>
+<header data-chrome="header">
+  <h1 style="font-size:1rem;margin:0">Motion kit</h1>
   <nav class="m-nav" aria-label="Effects">
     <a href="#s1" aria-current="true">Sections</a><a href="#s2">Pages</a><a href="#s3">Parallax</a><a href="#s4">Scroll</a><a href="#s5">Cursor</a><a href="#s6">Media</a><a href="#s7">Micro</a>
   </nav>
-  <button class="m-btn" id="theme">Theme</button>
+  <button class="m-btn" id="theme" data-magnet>Theme</button>
 </header>
 
 <section id="s1">
@@ -58,8 +56,8 @@
   <div class="m-bigword">PARALLAX</div>
   <h2>3. Parallax</h2>
   <p>3a layers at different speeds, 3b following the pointer, 3c the big drifting word, 3d a slow picture.</p>
-  <div class="orb" data-speed="0.25" data-depth="40" style="right:12vw;top:30px"></div>
-  <div class="orb" data-speed="-0.15" data-depth="-70" style="right:30vw;top:160px;scale:.6"></div>
+  <div class="m-orb" data-speed="0.25" data-depth="40" style="right:12vw;top:30px"></div>
+  <div class="m-orb" data-speed="-0.15" data-depth="-70" style="right:30vw;top:160px;scale:.6"></div>
   <div class="m-frame" data-p="through" style="height:340px;border-radius:18px;margin-top:120px"><img id="slow" alt=""></div>
 </section>
 
@@ -70,7 +68,7 @@
   <div class="m-scene" data-p="pin"><div class="m-pin"><div class="two">
     <div><h3>4b. Reel</h3><p data-say>Plan the screens</p><p data-say>Build them</p><p data-say>Ship them</p></div>
     <div class="m-shots"><img class="art" data-shot alt="Plan"><img class="art" data-shot alt="Build"><img class="art" data-shot alt="Ship"></div></div></div></div>
-  <div class="m-scene" data-p="pin" style="height:240vh"><div class="m-pin"><p class="words" data-words>4c. Each word lights as you scroll, so a single strong sentence gets read slowly and completely.</p></div></div>
+  <div class="m-scene" data-p="pin" style="height:240vh"><div class="m-pin"><p class="m-words" data-words>4c. Each word lights as you scroll, so a single strong sentence gets read slowly and completely.</p></div></div>
   <div class="wrap"><ol class="m-timeline" data-p="through"><li class="tall">4d. The line draws down</li><li class="tall">as you pass each step</li><li>and finishes at the end.</li></ol></div>
 </section>
 
@@ -86,13 +84,15 @@
 
 <section id="s6" class="flush">
   <div class="wrap"><h2>6. Media showcase</h2></div>
-  <div class="m-scene" data-p="pin" style="height:220vh"><div class="m-pin"><div class="m-screen"><img class="art" id="hero" alt="6a. Screen rising flat" style="border-radius:0"></div></div></div>
+  <div data-p="through"><div class="m-screen"><img class="art" id="hero" alt="6a. Screen rising flat" style="border-radius:0"></div></div>
   <div class="wrap">
     <h3>6b. App dock</h3>
     <div class="card m-window" id="a">Window one</div><div class="card m-window" id="b" hidden>Window two</div><div class="card m-window" id="c" hidden>Window three</div>
     <div class="m-dock" role="tablist"><button role="tab" aria-selected="true" aria-controls="a">1</button><button role="tab" aria-selected="false" aria-controls="b">2</button><button role="tab" aria-selected="false" aria-controls="c">3</button></div>
     <h3 style="margin-top:60px">6c. Floating preview</h3>
     <a class="row" href="#s6">Online store</a><a class="row" href="#s6">Booking app</a><a class="row" href="#s6">Dashboard</a>
+    <h3 style="margin-top:60px">6e. Lightbox</h3>
+    <div class="grid" data-lightbox><a href="#s6"><img class="art" alt="Sample one"></a><a href="#s6"><img class="art" alt="Sample two"></a></div>
     <h3 style="margin-top:60px">6d. Collage</h3>
     <div class="m-collage"><figure><img class="art" alt=""></figure><figure><img class="art" alt=""></figure><figure><img class="art" alt=""></figure></div>
   </div>
@@ -114,6 +114,7 @@
   document.querySelectorAll('img:not([src])').forEach((img, i) => (img.src = pics[i % 3]));
   thumb.src = document.querySelector('[data-hero]').src = pics[0];
   document.querySelectorAll('.row').forEach((r, i) => (r.dataset.peek = pics[i]));
+  document.querySelectorAll('[data-lightbox] a').forEach((a) => (a.href = a.querySelector('img').src));
   Motion.init();
 </script>
 <script>

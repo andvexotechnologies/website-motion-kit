@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-preset="product">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[[Business name]] | [[what it does, in a few words]]</title>
+  <meta name="description" content="[[One sentence, under 155 characters: who it helps and how]]">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body><!-- add data-frame here for the snapping cursor frame (design and studio sites only) -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header" data-chrome="header">
+    <div class="wrap">
+      <a class="brand" href="#main">Name</a>
+      <nav class="m-nav" aria-label="Main"><a href="#services">Services</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+      <a class="m-btn header-cta" href="#contact">Get a quote</a>
+      <details class="menu"><summary>Menu</summary><nav aria-label="Main, phone"><a href="#services">Services</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></details>
+    </div>
+  </header>
+
+  <main id="main" data-page>
+    <section class="hero">
+      <div class="wrap split">
+        <div>
+          <span class="eyebrow">Place or category</span>
+          <h1>The outcome the visitor wants, in their words</h1>
+          <p class="lead">One or two sentences: who it is for, what they get, what makes it different.</p>
+          <div class="btn-row"><a class="m-btn" href="#contact">Main action</a><a class="m-btn ghost" href="#work">See the work</a></div>
+        </div>
+        <!-- Replace with a real picture: <img class="media" src="..." alt="..." width="800" height="500"> -->
+        <div class="media" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="section alt" id="services">
+      <div class="wrap">
+        <div class="head"><span class="eyebrow">Services</span><h2>A heading that says something</h2></div>
+        <div class="grid">
+          <article class="card" data-in><h3>Name</h3><p>What the customer gets.</p></article>
+          <article class="card" data-in><h3>Name</h3><p>What the customer gets.</p></article>
+          <article class="card" data-in><h3>Name</h3><p>What the customer gets.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="wrap">
+        <div class="head"><h2>Work worth showing</h2></div>
+        <div class="grid">
+          <article class="card" data-in><h3>[[Project name]]</h3><p>[[The problem, what was done, the result]]</p></article>
+          <article class="card" data-in><h3>[[Project name]]</h3><p>[[The problem, what was done, the result]]</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="contact">
+      <div class="wrap split">
+        <div><h2>Ask for what you need</h2><p class="lead">Say how soon someone replies, only if the owner told you.</p></div>
+        <!-- No backend yet, so the form opens the visitor's email app. Never show "sent" unless a server confirmed it. -->
+        <form class="form" action="mailto:[[email]]" method="post" enctype="text/plain">
+          <label>Your name<input name="name" autocomplete="name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>What do you need?<textarea name="message" rows="4" required></textarea></label>
+          <button class="m-btn" type="submit">Email us</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-chrome="footer"><div class="wrap"><span>Name</span><span>Address, phone, email</span></div></footer>
+
+  <script src="motion.js"></script>
+  <script>
+    Motion.init();
+    // Close the phone menu after a link is chosen.
+    document.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => a.closest('details').removeAttribute('open')));
+  </script>
+</body>
+</html>

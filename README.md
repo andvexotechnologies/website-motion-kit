@@ -1,6 +1,6 @@
 # website-motion-kit
 
-A Claude Code skill for website motion and interaction: section transitions, page transitions, parallax, scroll animations, cursor interactions, media showcases and micro-interactions. Four effects each, in plain CSS and JavaScript with no dependencies.
+A Claude Code skill that takes a short request to a finished website: page plans, design presets, section styles, a starter page, a check script and 28 motion effects in plain CSS and JavaScript with no dependencies. Expect a strong first draft; your own facts and photos finish it.
 
 ## Install
 

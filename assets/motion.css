@@ -12,7 +12,7 @@
 }
 
 /* The tilted band and the drifting word are wider than the page on purpose; clip them (not hidden: that breaks sticky). */
-html { overflow-x: clip; }
+html, body { overflow-x: clip; }
 :has(> .m-bigword) { overflow: clip; }
 
 /* ================= 1. Section transitions ================= */
@@ -38,16 +38,22 @@ html { overflow-x: clip; }
 @keyframes m-page-out { to { opacity: 0; translate: 0 -8px; } }
 @keyframes m-page-in { from { opacity: 0; translate: 0 14px; } }
 /* 2a fade and lift (the element marked data-page) */
+html:not(.m-theming) [data-page] { view-transition-name: page; }
+/* 2b the destination picture (one per page). The source is named by script when its link is clicked. */
+html:not(.m-theming) [data-hero] { view-transition-name: m-hero; view-transition-class: morph; }
 ::view-transition-old(page) { animation: m-page-out 150ms ease-in both; }
 ::view-transition-new(page) { animation: m-page-in 220ms var(--m-ease) 90ms both; }
 /* 2b shared element: a thumbnail grows into the next page's hero */
 ::view-transition-group(morph) { z-index: 2; animation-duration: 380ms; animation-timing-function: cubic-bezier(0.3, 1.15, 0.4, 1); }
 ::view-transition-old(morph), ::view-transition-new(morph) { height: 100%; object-fit: cover; }
 /* 2c fixed chrome holds still while the page moves under it */
-html:not(.m-theming) [data-chrome] { view-transition-name: chrome; }
-::view-transition-group(chrome) { z-index: 3; animation: none; }
-::view-transition-old(chrome) { display: none; }
-::view-transition-new(chrome) { animation: none; }
+/* A transition name must be unique, or the browser skips the whole transition: one value per element. */
+html:not(.m-theming) [data-chrome='header'] { view-transition-name: m-header; view-transition-class: chrome; }
+html:not(.m-theming) [data-chrome='footer'] { view-transition-name: m-footer; view-transition-class: chrome; }
+html:not(.m-theming) [data-chrome='float'] { view-transition-name: m-float; view-transition-class: chrome; }
+::view-transition-group(.chrome) { z-index: 3; animation: none; }
+::view-transition-old(.chrome) { display: none; }
+::view-transition-new(.chrome) { animation: none; }
 html:not(.m-theming)::view-transition-old(root) { display: none; }
 html:not(.m-theming)::view-transition-new(root) { animation: none; }
 /* 2d theme change grows as a circle from the button that was pressed */
@@ -65,22 +71,31 @@ html.m-theming::view-transition-new(root) { animation: m-theme 520ms var(--m-eas
 .m-bigword { position: absolute; white-space: nowrap; pointer-events: none; font-size: 22vw; font-weight: 900; line-height: 1;
   color: color-mix(in srgb, var(--m-primary) 18%, transparent); translate: calc((0.5 - var(--p, 0.5)) * 70vw) 0; }
 /* 3d a picture moving more slowly than its frame */
-.m-frame { overflow: hidden; }
-.m-frame > img { width: 100%; height: 130%; object-fit: cover; translate: 0 calc(var(--p, 0) * -22%); }
+.m-frame { overflow: hidden; aspect-ratio: var(--frame, 16 / 9); }
+.m-frame > img { width: 100%; height: 130%; object-fit: cover; object-position: var(--focus, center); translate: 0 calc(var(--p, 0) * -22%); }
 
 /* ================= 4. Scroll animations ================= */
 /* A pinned scene: the outer block is tall, the .m-pin child stays on screen. Its parents must use
    overflow: clip, never overflow: hidden, or sticky stops working. */
-.m-scene { height: 300vh; }
-.m-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+/* Pinning switches on only once the script is running (html.m-js). Without it, or with reduced motion,
+   scenes are ordinary blocks with everything visible. */
+.m-pin { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: 64px; }
+.m-js .m-scene { height: var(--scene, 300vh); }
+.m-js .m-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; padding-block: 0; }
+/* Pieces used by the demo and recipes */
+.m-track-card { width: min(420px, 78vw); min-height: 220px; }
+.m-words { font-size: clamp(26px, 4vw, 52px); line-height: 1.3; max-width: 900px; margin: auto; padding-inline: 20px; }
+.m-orb { position: absolute; width: 90px; height: 90px; border-radius: 50%; pointer-events: none; background: linear-gradient(135deg, var(--m-primary), var(--m-warm)); }
 /* 4a horizontal track: JS moves [data-track] */
-[data-track] { display: flex; gap: 22px; width: max-content; padding-inline: 6vw; }
+[data-track] { display: flex; flex-wrap: wrap; gap: 22px; padding-inline: 6vw; }
+.m-js [data-track] { flex-wrap: nowrap; width: max-content; }
 /* 4b reel: pictures and captions change in step */
-.m-shots { display: grid; }
-.m-shots > [data-shot] { grid-area: 1 / 1; opacity: 0; scale: 1.06; transition: opacity 0.45s, scale 0.6s; }
-.m-shots > [data-shot].on { opacity: 1; scale: 1; }
-[data-say] { padding: 12px 0 12px 18px; border-left: 3px solid var(--m-line); opacity: 0.55; transition: 0.35s; }
-[data-say].on { border-color: var(--m-warm); opacity: 1; font-weight: 700; }
+.m-shots { display: grid; gap: 12px; }
+.m-js .m-shots > [data-shot] { grid-area: 1 / 1; opacity: 0; scale: 1.06; transition: opacity 0.45s, scale 0.6s; }
+.m-js .m-shots > [data-shot].on { opacity: 1; scale: 1; }
+[data-say] { padding: 12px 0 12px 18px; border-left: 3px solid var(--m-line); transition: 0.35s; }
+.m-js [data-say] { opacity: 0.55; }
+.m-js [data-say].on { border-color: var(--m-warm); opacity: 1; font-weight: 700; }
 /* 4c words light up one by one. Without JS --p is 1, so all the text reads normally. */
 [data-words] > span { opacity: clamp(0.14, calc(var(--p, 1) * var(--n) * 1.15 - var(--i)), 1); }
 /* 4d reading progress and a line that draws down a timeline */
@@ -108,7 +123,7 @@ html.m-theming::view-transition-new(root) { animation: m-theme 520ms var(--m-eas
 .m-btn { translate: var(--pull-x, 0) var(--pull-y, 0); }
 
 /* ================= 6. Media showcase ================= */
-/* 6a a screen lies back, then rises flat as you scroll. Put it inside a data-p="pin" scene. */
+/* 6a a screen lies back, then rises flat as you scroll. Wrap it in data-p="through"; no pinning needed. */
 .m-screen { width: min(900px, 86vw, 118vh); margin: auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--m-line); box-shadow: 0 50px 100px #0005;
   transform: perspective(1400px) rotateX(calc((1 - min(var(--p, 1) * 2.2, 1)) * 52deg)) scale(calc(0.72 + min(var(--p, 1) * 2.2, 1) * 0.28)); }
 .m-screen img { display: block; width: 100%; }
@@ -116,6 +131,7 @@ html.m-theming::view-transition-new(root) { animation: m-theme 520ms var(--m-eas
 .m-dock { display: flex; justify-content: center; align-items: flex-end; gap: 14px; height: 92px; }
 .m-dock > button { width: calc(56px * var(--z, 1)); height: calc(56px * var(--z, 1)); border-radius: 14px; border: 1px solid var(--m-line); background: var(--m-surface); cursor: pointer; transition: width 0.12s, height 0.12s, translate 0.2s; }
 .m-dock > button[aria-selected='true'] { translate: 0 -8px; }
+.m-window[hidden] { display: none !important; }
 .m-window { transform-origin: 50% 130%; animation: m-genie 0.55s cubic-bezier(0.2, 0.9, 0.2, 1); }
 @keyframes m-genie { from { opacity: 0; transform: scale(0.15, 0.05) translateY(40px); } 60% { opacity: 1; } }
 /* 6c a preview picture floats beside the pointer over a list row */
@@ -129,6 +145,13 @@ html.m-theming::view-transition-new(root) { animation: m-theme 520ms var(--m-eas
 .m-collage > figure:nth-child(3) { right: 6%; bottom: 0; width: 46%; rotate: 2deg; }
 .m-collage > figure:hover { rotate: 0deg; scale: 1.04; z-index: 1; }
 
+/* 6e lightbox: any link inside [data-lightbox] opens its picture in a dialog */
+.m-light { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 92vh; }
+.m-light::backdrop { background: #000d; }
+.m-light img { display: block; max-width: 94vw; max-height: 84vh; margin: auto; }
+.m-light form { display: flex; justify-content: center; gap: 10px; padding-top: 10px; }
+.m-light button { font: inherit; cursor: pointer; padding: 8px 18px; border-radius: 999px; border: 1px solid #fff6; background: #111; color: #fff; }
+
 /* ================= 7. Micro-interactions ================= */
 /* 7a button: press, sheen, ripple */
 .m-btn { position: relative; overflow: hidden; isolation: isolate; border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 700; cursor: pointer; background: var(--m-primary); color: #fff; transition: scale 130ms var(--m-ease), translate 180ms var(--m-ease), box-shadow 180ms; }
@@ -139,7 +162,7 @@ html.m-theming::view-transition-new(root) { animation: m-theme 520ms var(--m-eas
 /* 7b one pill glides between navigation links */
 .m-nav { position: relative; isolation: isolate; display: flex; gap: 4px; }
 .m-nav > a { padding: 8px 14px; color: inherit; text-decoration: none; }
-.m-pill { position: absolute; z-index: -1; top: 0; left: 0; height: 100%; width: 100px; border-radius: 999px; transform-origin: left; opacity: 0; background: color-mix(in srgb, var(--m-primary) 16%, transparent); transition: transform 320ms var(--m-spring), opacity 180ms; }
+.m-pill { position: absolute; z-index: -1; top: 0; left: 0; height: 100%; width: 0; border-radius: 999px; opacity: 0; background: color-mix(in srgb, var(--m-primary) 16%, transparent); transition: translate 320ms var(--m-spring), width 320ms var(--m-ease), opacity 180ms; }
 /* 7c success: a tick draws itself and confetti bursts. Show only after the server confirms. */
 .m-tick path { stroke-dasharray: 1; animation: m-tick 320ms var(--m-ease) 90ms both; }
 @keyframes m-tick { from { stroke-dashoffset: 1; } }
@@ -165,12 +188,7 @@ html.m-theming::view-transition-new(root) { animation: m-theme 520ms var(--m-eas
   @view-transition { navigation: none; }
   *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation: none !important; transition: none !important; }
-  .m-scene { height: auto; }
-  .m-pin { position: static; height: auto; padding-block: 64px; }
-  [data-track] { flex-wrap: wrap; width: auto; }
   .m-stack > * { position: static; }
-  .m-shots { display: block; }
-  .m-shots > [data-shot] { opacity: 1; scale: 1; margin-bottom: 12px; }
   .m-screen, .m-tilt { transform: none; }
   .m-bigword, .m-cursor, .m-peek { display: none; }
   .m-frame > img { height: 100%; translate: none; }

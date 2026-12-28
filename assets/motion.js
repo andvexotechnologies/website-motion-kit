@@ -7,8 +7,6 @@
   const BLOCKED = 'input, textarea, select, label, form, iframe, [contenteditable], [role="dialog"], [data-no-cursor]';
 
   function init(root = document) {
-    if (reduced()) return () => {};
-    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const all = (s) => [...root.querySelectorAll(s)];
     const off = [];
     const on = (target, type, fn, options) => {
@@ -16,6 +14,63 @@
       off.push(() => target.removeEventListener(type, fn, options));
     };
     const add = (el) => { off.push(() => el.remove()); return document.body.appendChild(el); };
+    const cleanup = () => off.splice(0).reverse().forEach((fn) => fn());
+
+    /* 6b. Dock tabs work by click and keyboard; magnification is a mouse extra (below). */
+    all('.m-dock').forEach((dock) => on(dock, 'click', (e) => {
+      const tab = e.target.closest('[aria-controls]');
+      if (!tab) return;
+      dock.querySelectorAll('[aria-controls]').forEach((t) => {
+        t.setAttribute('aria-selected', t === tab);
+        document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
+      });
+    }));
+
+    /* 2b between real pages: name the clicked picture so it travels into the next page's [data-hero]. */
+    const morphed = [];
+    const unmorph = () => morphed.splice(0).forEach((el) => Object.assign(el.style, { viewTransitionName: '', viewTransitionClass: '' }));
+    on(document, 'click', (e) => {
+      const source = e.target.closest?.('a[href]')?.querySelector('[data-morph]');
+      if (!source || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      unmorph();
+      all('[data-hero]').forEach((el) => { el.style.viewTransitionName = 'none'; morphed.push(el); });
+      Object.assign(source.style, { viewTransitionName: 'm-hero', viewTransitionClass: 'morph' });
+      morphed.push(source);
+    });
+    on(window, 'pageshow', (e) => e.persisted && unmorph());
+
+    /* 6e lightbox with previous and next; without script each link just opens the picture. */
+    all('[data-lightbox]').forEach((group) => {
+      const box = document.createElement('dialog');
+      box.className = 'm-light';
+      box.setAttribute('aria-label', 'Picture viewer');
+      box.innerHTML = '<img alt=""><form method="dialog"><button type="button" data-step="-1">Previous</button><button>Close</button><button type="button" data-step="1">Next</button></form>';
+      add(box);
+      const links = () => [...group.querySelectorAll('a[href]')];
+      let at = 0;
+      const show = (i) => {
+        const list = links();
+        at = (i + list.length) % list.length;
+        box.firstChild.src = list[at].href;
+        box.firstChild.alt = list[at].querySelector('img')?.alt || '';
+      };
+      on(group, 'click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (!link || e.button || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        show(links().indexOf(link));
+        box.showModal();
+      });
+      on(box, 'click', (e) => {
+        if (e.target === box) box.close();
+        else if (e.target.dataset.step) show(at + Number(e.target.dataset.step));
+      });
+      on(box, 'keydown', (e) => e.key === 'ArrowRight' ? show(at + 1) : e.key === 'ArrowLeft' && show(at - 1));
+    });
+    if (reduced()) return cleanup;
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    document.documentElement.classList.add('m-js');
+    off.push(() => document.documentElement.classList.remove('m-js'));
 
     /* 1. Reveal: only what is still below the fold gets hidden, so nothing on screen blinks. */
     const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -50,6 +105,7 @@
     const progress = all('[data-p]');
     const layers = all('[data-speed], [data-depth]');
     const curtains = all('[data-in="curtain"].m-wait');
+    const waiting = all('[data-in].m-wait');
     let px = 0, py = 0, frame = 0;
     function paint() {
       frame = 0;
@@ -57,6 +113,8 @@
       const max = document.documentElement.scrollHeight - vh;
       document.documentElement.style.setProperty('--scrolled', max > 0 ? clamp(scrollY / max) : 0);
       curtains.forEach((el) => { if (el.getBoundingClientRect().top < vh * 0.8) el.classList.add('in'); });
+      // A jump or a fast flick can pass a block between two frames; anything already above the view is shown.
+      waiting.forEach((el) => { if (!el.classList.contains('in') && el.getBoundingClientRect().bottom < 0) el.classList.add('in'); });
       progress.forEach((el) => {
         const box = el.getBoundingClientRect();
         if (!box.height || box.bottom < -vh || box.top > vh * 2) return;
@@ -112,7 +170,8 @@
       const move = (el) => {
         if (!el) return void (pill.style.opacity = 0);
         pill.style.opacity = 1;
-        pill.style.transform = `translateX(${el.offsetLeft}px) scaleX(${el.offsetWidth / 100})`;
+        pill.style.width = `${el.offsetWidth}px`;
+        pill.style.translate = `${el.offsetLeft}px 0`;
       };
       const rest = () => move(nav.querySelector('[aria-current]'));
       on(nav, 'pointerover', (e) => e.target.closest('a') && move(e.target.closest('a')));
@@ -122,22 +181,13 @@
       rest();
     });
 
-    /* 6b. Dock tabs work by click and keyboard; magnification is a mouse extra (below). */
-    all('.m-dock').forEach((dock) => on(dock, 'click', (e) => {
-      const tab = e.target.closest('[aria-controls]');
-      if (!tab) return;
-      dock.querySelectorAll('[aria-controls]').forEach((t) => {
-        t.setAttribute('aria-selected', t === tab);
-        document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
-      });
-    }));
-
     if (mouse) {
       /* 5. Cursor companion, spotlight, tilt, magnet, dock magnify, peek. */
       const cursor = document.createElement('div');
       cursor.className = 'm-cursor';
       cursor.setAttribute('aria-hidden', 'true');
       cursor.innerHTML = '<div class="m-ring"></div><span class="m-tag"></span>';
+      const framing = !!document.querySelector('[data-frame]');
       add(cursor);
       const tag = cursor.lastChild;
       const peek = document.createElement('img');
@@ -159,7 +209,7 @@
         const t = e.target;
 
         const label = t.closest('[data-cursor]')?.dataset.cursor;
-        const link = !t.closest(BLOCKED) && t.closest(CLICKABLE);
+        const link = framing && !t.closest(BLOCKED) && t.closest(CLICKABLE);
         let x = e.clientX, y = e.clientY;
         if (t.closest(BLOCKED)) cursor.dataset.mode = 'hidden';
         else if (label) { cursor.dataset.mode = 'label'; tag.textContent = label; }
@@ -178,7 +228,7 @@
           spot.style.setProperty('--x', `${e.clientX - b.left}px`);
           spot.style.setProperty('--y', `${e.clientY - b.top}px`);
         }
-        const el = t.closest('.m-tilt, .m-btn');
+        const el = t.closest('.m-tilt, .m-btn[data-magnet]');
         if (held !== el) release();
         held = el;
         if (el) {
@@ -209,7 +259,7 @@
       on(window, 'blur', hide);
       on(document.documentElement, 'pointerleave', () => { hide(); release(); });
     }
-    return () => off.reverse().forEach((fn) => fn());
+    return cleanup;
   }
 
   /* 2. Run a DOM update inside a view transition. Without support, or with reduced motion, it just runs.
