@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion kit demo</title>
+<link rel="stylesheet" href="motion.css">
+<style>
+  body { margin: 0; font: 16px/1.6 system-ui, sans-serif; background: var(--m-bg); color: var(--m-ink); overflow-x: clip; }
+  header { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 10px 5vw; background: var(--m-bg); border-bottom: 1px solid var(--m-line); }
+  section, .wrap { padding: 80px 8vw; position: relative; }
+  .m-scene, section.flush { padding: 0; }
+  h2 { font-size: clamp(26px, 4vw, 44px); margin: 0 0 24px; }
+  h3 { margin: 0 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card { background: var(--m-surface); border: 1px solid var(--m-line); border-radius: 18px; padding: 24px; color: inherit; text-decoration: none; display: block; }
+  .m-spot.card { z-index: 0; }
+  .tall { min-height: 300px; }
+  .m-track-card { width: min(420px, 78vw); min-height: 220px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; align-items: center; padding: 0 8vw; }
+  .art { border-radius: 16px; aspect-ratio: 16/10; width: 100%; }
+  .row { display: block; padding: 20px 0; border-bottom: 1px solid var(--m-line); font-size: 26px; font-weight: 700; }
+  .words { font-size: clamp(26px, 4vw, 52px); line-height: 1.3; max-width: 900px; margin: auto; padding: 0 8vw; }
+  .orb { position: absolute; width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg, var(--m-primary), var(--m-warm)); }
+  header .m-nav { max-width: 100%; overflow-x: auto; }
+  .dark { --m-bg: #150e22; --m-ink: #f1eafa; --m-surface: #1e1530; --m-line: #3a2a58; }
+</style>
+</head>
+<body>
+<div class="m-progress"></div>
+<header data-chrome>
+  <strong>Motion kit</strong>
+  <nav class="m-nav" aria-label="Effects">
+    <a href="#s1" aria-current="true">Sections</a><a href="#s2">Pages</a><a href="#s3">Parallax</a><a href="#s4">Scroll</a><a href="#s5">Cursor</a><a href="#s6">Media</a><a href="#s7">Micro</a>
+  </nav>
+  <button class="m-btn" id="theme">Theme</button>
+</header>
+
+<section id="s1">
+  <h2>1. Section transitions</h2>
+  <p data-in>1a. Reveal: this rises into place the first time it arrives.</p>
+  <div style="height:45vh"></div>
+  <div class="card tall" data-in="curtain"><h3>1b. Curtain</h3>Opens from the centre line.</div>
+  <div style="height:12vh"></div>
+  <h3>1c. Stacked cards</h3>
+  <div class="m-stack"><div class="card tall"><h3>Discover</h3></div><div class="card tall"><h3>Design</h3></div><div class="card tall"><h3>Deliver</h3></div></div>
+</section>
+<div class="m-band"><div><span>1d. Marquee band</span><span>Fast</span><span>Clear</span><span>Alive</span><span>1d. Marquee band</span><span>Fast</span><span>Clear</span><span>Alive</span></div></div>
+
+<section id="s2">
+  <h2>2. Page transitions</h2>
+  <div data-page id="list"><p>2a fade and lift, 2b shared element, 2c still header. Pick the picture.</p>
+    <button class="card" id="open" style="cursor:pointer;width:260px"><img class="art" id="thumb" alt="Open the project"></button></div>
+  <div data-page id="detail" hidden><button class="m-btn" id="back">Back</button><p></p><img class="art" data-hero alt="Project" style="max-width:720px"></div>
+  <p>2d. The Theme button grows the new theme out of itself.</p>
+</section>
+
+<section id="s3" style="min-height:90vh" data-p="through">
+  <div class="m-bigword">PARALLAX</div>
+  <h2>3. Parallax</h2>
+  <p>3a layers at different speeds, 3b following the pointer, 3c the big drifting word, 3d a slow picture.</p>
+  <div class="orb" data-speed="0.25" data-depth="40" style="right:12vw;top:30px"></div>
+  <div class="orb" data-speed="-0.15" data-depth="-70" style="right:30vw;top:160px;scale:.6"></div>
+  <div class="m-frame" data-p="through" style="height:340px;border-radius:18px;margin-top:120px"><img id="slow" alt=""></div>
+</section>
+
+<section id="s4" class="flush">
+  <div class="wrap"><h2>4. Scroll animations</h2><p>The thin bar at the top is 4d, reading progress.</p></div>
+  <div class="m-scene" data-p="pin"><div class="m-pin"><h3 style="padding:0 6vw">4a. Sideways track</h3>
+    <div data-track><div class="card m-track-card"><h3>01 Brief</h3></div><div class="card m-track-card"><h3>02 Design</h3></div><div class="card m-track-card"><h3>03 Build</h3></div><div class="card m-track-card"><h3>04 Test</h3></div><div class="card m-track-card"><h3>05 Launch</h3></div></div></div></div>
+  <div class="m-scene" data-p="pin"><div class="m-pin"><div class="two">
+    <div><h3>4b. Reel</h3><p data-say>Plan the screens</p><p data-say>Build them</p><p data-say>Ship them</p></div>
+    <div class="m-shots"><img class="art" data-shot alt="Plan"><img class="art" data-shot alt="Build"><img class="art" data-shot alt="Ship"></div></div></div></div>
+  <div class="m-scene" data-p="pin" style="height:240vh"><div class="m-pin"><p class="words" data-words>4c. Each word lights as you scroll, so a single strong sentence gets read slowly and completely.</p></div></div>
+  <div class="wrap"><ol class="m-timeline" data-p="through"><li class="tall">4d. The line draws down</li><li class="tall">as you pass each step</li><li>and finishes at the end.</li></ol></div>
+</section>
+
+<section id="s5">
+  <h2>5. Cursor interactions</h2>
+  <p>5a. Hover a link or button: a frame snaps around it.</p>
+  <div class="grid">
+    <div class="card tall" data-cursor="View"><h3>5b. Label tag</h3>Move over this card.</div>
+    <div class="card tall m-spot"><h3>5c. Spotlight</h3>Light follows the pointer.</div>
+    <a class="card tall m-tilt" href="#s5"><h3>5d. Tilt</h3>Buttons also lean toward you.</a>
+  </div>
+</section>
+
+<section id="s6" class="flush">
+  <div class="wrap"><h2>6. Media showcase</h2></div>
+  <div class="m-scene" data-p="pin" style="height:220vh"><div class="m-pin"><div class="m-screen"><img class="art" id="hero" alt="6a. Screen rising flat" style="border-radius:0"></div></div></div>
+  <div class="wrap">
+    <h3>6b. App dock</h3>
+    <div class="card m-window" id="a">Window one</div><div class="card m-window" id="b" hidden>Window two</div><div class="card m-window" id="c" hidden>Window three</div>
+    <div class="m-dock" role="tablist"><button role="tab" aria-selected="true" aria-controls="a">1</button><button role="tab" aria-selected="false" aria-controls="b">2</button><button role="tab" aria-selected="false" aria-controls="c">3</button></div>
+    <h3 style="margin-top:60px">6c. Floating preview</h3>
+    <a class="row" href="#s6">Online store</a><a class="row" href="#s6">Booking app</a><a class="row" href="#s6">Dashboard</a>
+    <h3 style="margin-top:60px">6d. Collage</h3>
+    <div class="m-collage"><figure><img class="art" alt=""></figure><figure><img class="art" alt=""></figure><figure><img class="art" alt=""></figure></div>
+  </div>
+</section>
+
+<section id="s7">
+  <h2>7. Micro-interactions</h2>
+  <p>7a. Press, sheen and ripple. 7b. The pill in the header. 7c. Success.</p>
+  <button class="m-btn" id="send">Send message</button> <span id="done" role="status"></span>
+  <div class="m-faq" style="margin-top:32px;max-width:640px"><h3>7d. Accordion</h3><details><summary>How long does it take?</summary><p>It opens to its real height.</p></details><details><summary>What does it cost?</summary><p>No JavaScript needed.</p></details></div>
+</section>
+<div style="height:40vh"></div>
+
+<script src="motion.js"></script>
+<script>
+  // Placeholder pictures drawn here, so the demo needs no image files.
+  const art = (a, b, t) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="50" y="440" font-size="64" font-family="sans-serif" font-weight="700" fill="#fff">${t}</text></svg>`);
+  const pics = [art('#6d28d9','#ea580c','Plan'), art('#076d70','#9333ea','Build'), art('#ea580c','#231533','Ship')];
+  document.querySelectorAll('img:not([src])').forEach((img, i) => (img.src = pics[i % 3]));
+  thumb.src = document.querySelector('[data-hero]').src = pics[0];
+  document.querySelectorAll('.row').forEach((r, i) => (r.dataset.peek = pics[i]));
+  Motion.init();
+</script>
+<script>
+  document.getElementById('open').onclick = () => Motion.swap(() => { list.hidden = true; detail.hidden = false; }, { morph: thumb });
+  back.onclick = () => Motion.swap(() => { detail.hidden = true; list.hidden = false; });
+  theme.onclick = (e) => Motion.swap(() => document.documentElement.classList.toggle('dark'), { theme: { x: e.clientX, y: e.clientY } });
+  send.onclick = () => { done.innerHTML = '<svg class="m-tick" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5l5 5L20 6.5" pathLength="1"/></svg> Sent (demo)'; Motion.burst(send); };
+</script>
+</body>
+</html>

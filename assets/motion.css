@@ -1,0 +1,177 @@
+/* Website motion kit. Set these tokens to the project's colours; everything else follows. */
+:root {
+  --m-primary: #6d28d9;
+  --m-accent: #9333ea;
+  --m-warm: #ea580c;
+  --m-ink: #231533;
+  --m-bg: #faf6ee;
+  --m-surface: #fff;
+  --m-line: #e6dccb;
+  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+/* The tilted band and the drifting word are wider than the page on purpose; clip them (not hidden: that breaks sticky). */
+html { overflow-x: clip; }
+:has(> .m-bigword) { overflow: clip; }
+
+/* ================= 1. Section transitions ================= */
+/* 1a reveal. JS adds .m-wait only to blocks below the fold, so nothing is hidden without JS. */
+[data-in].m-wait { transition: opacity 0.7s, translate 0.8s var(--m-ease); }
+[data-in].m-wait:not(.in) { opacity: 0; translate: 0 26px; }
+/* 1b curtain: a block opens from its centre line when it arrives. */
+[data-in='curtain'].m-wait { transition: clip-path 1.2s cubic-bezier(0.8, 0, 0.15, 1); }
+[data-in='curtain'].m-wait:not(.in) { opacity: 1; translate: none; clip-path: inset(48% 12% 48% 12%); }
+/* 1c stacked cards: each one slides up and covers the last. */
+.m-stack { display: flex; flex-direction: column; gap: 12vh; }
+.m-stack > * { position: sticky; top: calc(88px + var(--i, 0) * 18px); }
+/* 1d tilted marquee band between two sections. The content is written twice. */
+.m-band { overflow: hidden; rotate: -1.6deg; margin-inline: -2vw; padding: 20px 0; background: var(--m-ink); color: var(--m-bg); }
+.m-band > div { display: flex; width: max-content; white-space: nowrap; font-weight: 800; font-size: clamp(28px, 5vw, 60px); animation: m-marquee 30s linear infinite; }
+.m-band span { padding-inline: 0.5em; }
+@keyframes m-marquee { to { transform: translateX(-50%); } }
+
+/* ================= 2. Page transitions ================= */
+/* Multi-page sites get the fade for free in browsers that support it. */
+@view-transition { navigation: auto; }
+::view-transition { pointer-events: none; }
+@keyframes m-page-out { to { opacity: 0; translate: 0 -8px; } }
+@keyframes m-page-in { from { opacity: 0; translate: 0 14px; } }
+/* 2a fade and lift (the element marked data-page) */
+::view-transition-old(page) { animation: m-page-out 150ms ease-in both; }
+::view-transition-new(page) { animation: m-page-in 220ms var(--m-ease) 90ms both; }
+/* 2b shared element: a thumbnail grows into the next page's hero */
+::view-transition-group(morph) { z-index: 2; animation-duration: 380ms; animation-timing-function: cubic-bezier(0.3, 1.15, 0.4, 1); }
+::view-transition-old(morph), ::view-transition-new(morph) { height: 100%; object-fit: cover; }
+/* 2c fixed chrome holds still while the page moves under it */
+html:not(.m-theming) [data-chrome] { view-transition-name: chrome; }
+::view-transition-group(chrome) { z-index: 3; animation: none; }
+::view-transition-old(chrome) { display: none; }
+::view-transition-new(chrome) { animation: none; }
+html:not(.m-theming)::view-transition-old(root) { display: none; }
+html:not(.m-theming)::view-transition-new(root) { animation: none; }
+/* 2d theme change grows as a circle from the button that was pressed */
+html.m-theming::view-transition-old(root) { animation: none; }
+html.m-theming::view-transition-new(root) { animation: m-theme 520ms var(--m-ease) both; }
+@keyframes m-theme {
+  from { clip-path: circle(0 at var(--m-x, 90%) var(--m-y, 40px)); }
+  to { clip-path: circle(150% at var(--m-x, 90%) var(--m-y, 40px)); }
+}
+
+/* ================= 3. Parallax ================= */
+/* 3a data-speed and 3b data-depth are driven by JS. */
+[data-speed], [data-depth] { will-change: transform; }
+/* 3c a huge outlined word drifting sideways behind a section */
+.m-bigword { position: absolute; white-space: nowrap; pointer-events: none; font-size: 22vw; font-weight: 900; line-height: 1;
+  color: color-mix(in srgb, var(--m-primary) 18%, transparent); translate: calc((0.5 - var(--p, 0.5)) * 70vw) 0; }
+/* 3d a picture moving more slowly than its frame */
+.m-frame { overflow: hidden; }
+.m-frame > img { width: 100%; height: 130%; object-fit: cover; translate: 0 calc(var(--p, 0) * -22%); }
+
+/* ================= 4. Scroll animations ================= */
+/* A pinned scene: the outer block is tall, the .m-pin child stays on screen. Its parents must use
+   overflow: clip, never overflow: hidden, or sticky stops working. */
+.m-scene { height: 300vh; }
+.m-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+/* 4a horizontal track: JS moves [data-track] */
+[data-track] { display: flex; gap: 22px; width: max-content; padding-inline: 6vw; }
+/* 4b reel: pictures and captions change in step */
+.m-shots { display: grid; }
+.m-shots > [data-shot] { grid-area: 1 / 1; opacity: 0; scale: 1.06; transition: opacity 0.45s, scale 0.6s; }
+.m-shots > [data-shot].on { opacity: 1; scale: 1; }
+[data-say] { padding: 12px 0 12px 18px; border-left: 3px solid var(--m-line); opacity: 0.55; transition: 0.35s; }
+[data-say].on { border-color: var(--m-warm); opacity: 1; font-weight: 700; }
+/* 4c words light up one by one. Without JS --p is 1, so all the text reads normally. */
+[data-words] > span { opacity: clamp(0.14, calc(var(--p, 1) * var(--n) * 1.15 - var(--i)), 1); }
+/* 4d reading progress and a line that draws down a timeline */
+.m-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 80; transform-origin: left;
+  background: linear-gradient(90deg, var(--m-primary), var(--m-warm)); transform: scaleX(var(--scrolled, 0)); }
+.m-timeline { position: relative; padding-left: 36px; }
+.m-timeline::before, .m-timeline::after { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--m-line); }
+.m-timeline::after { background: var(--m-primary); transform-origin: top; transform: scaleY(var(--p, 1)); }
+
+/* ================= 5. Cursor interactions (mouse only; the real cursor stays) ================= */
+/* 5a a selection frame snaps around clickable things, 5b a label tag over [data-cursor] */
+.m-cursor { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; }
+.m-ring, .m-tag { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 180ms, scale 260ms var(--m-spring), width 200ms var(--m-ease), height 200ms var(--m-ease); }
+.m-ring { width: var(--w, 0); height: var(--h, 0); border: 1.5px solid var(--m-primary); border-radius: 4px; background: color-mix(in srgb, var(--m-primary) 6%, transparent); }
+.m-tag { left: 14px; top: 14px; padding: 7px 11px; border-radius: 4px; white-space: nowrap; background: var(--m-primary); color: #fff; font: 700 12px/1 ui-monospace, monospace; scale: 0.6; transform-origin: 0 0; }
+.m-cursor[data-mode='link'] .m-ring { opacity: 1; }
+.m-cursor[data-mode='label'] .m-tag { opacity: 1; scale: 1; }
+/* 5c spotlight that follows the pointer across a card */
+.m-spot { position: relative; isolation: isolate; overflow: hidden; }
+.m-spot::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(260px circle at var(--x) var(--y), color-mix(in srgb, var(--m-primary) 22%, transparent), transparent 70%); }
+.m-spot:hover::before { opacity: 1; }
+/* 5d tilting card (clickable cards only) and magnetic button */
+.m-tilt { transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 180ms var(--m-ease); }
+.m-btn { translate: var(--pull-x, 0) var(--pull-y, 0); }
+
+/* ================= 6. Media showcase ================= */
+/* 6a a screen lies back, then rises flat as you scroll. Put it inside a data-p="pin" scene. */
+.m-screen { width: min(900px, 86vw, 118vh); margin: auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--m-line); box-shadow: 0 50px 100px #0005;
+  transform: perspective(1400px) rotateX(calc((1 - min(var(--p, 1) * 2.2, 1)) * 52deg)) scale(calc(0.72 + min(var(--p, 1) * 2.2, 1) * 0.28)); }
+.m-screen img { display: block; width: 100%; }
+/* 6b app dock: icons grow near the pointer, the chosen window springs open */
+.m-dock { display: flex; justify-content: center; align-items: flex-end; gap: 14px; height: 92px; }
+.m-dock > button { width: calc(56px * var(--z, 1)); height: calc(56px * var(--z, 1)); border-radius: 14px; border: 1px solid var(--m-line); background: var(--m-surface); cursor: pointer; transition: width 0.12s, height 0.12s, translate 0.2s; }
+.m-dock > button[aria-selected='true'] { translate: 0 -8px; }
+.m-window { transform-origin: 50% 130%; animation: m-genie 0.55s cubic-bezier(0.2, 0.9, 0.2, 1); }
+@keyframes m-genie { from { opacity: 0; transform: scale(0.15, 0.05) translateY(40px); } 60% { opacity: 1; } }
+/* 6c a preview picture floats beside the pointer over a list row */
+.m-peek { position: fixed; left: 0; top: 0; width: 260px; z-index: 40; pointer-events: none; padding: 8px; background: var(--m-surface); border: 1px solid var(--m-line); box-shadow: 0 24px 50px #0004; }
+/* 6d tilted collage that straightens on hover */
+.m-collage { position: relative; height: min(460px, 60vh); }
+.m-collage > figure { position: absolute; margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--m-line); box-shadow: 0 30px 60px #0003; transition: rotate 0.5s var(--m-ease), scale 0.5s var(--m-ease); }
+.m-collage img { display: block; width: 100%; }
+.m-collage > figure:nth-child(1) { left: 0; top: 14%; width: 70%; rotate: -3deg; }
+.m-collage > figure:nth-child(2) { right: 0; top: 0; width: 46%; rotate: 4deg; }
+.m-collage > figure:nth-child(3) { right: 6%; bottom: 0; width: 46%; rotate: 2deg; }
+.m-collage > figure:hover { rotate: 0deg; scale: 1.04; z-index: 1; }
+
+/* ================= 7. Micro-interactions ================= */
+/* 7a button: press, sheen, ripple */
+.m-btn { position: relative; overflow: hidden; isolation: isolate; border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 700; cursor: pointer; background: var(--m-primary); color: #fff; transition: scale 130ms var(--m-ease), translate 180ms var(--m-ease), box-shadow 180ms; }
+.m-btn:active { scale: 0.97; }
+.m-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%); background: linear-gradient(105deg, transparent 35%, #fff6 50%, transparent 65%); }
+.m-ripple { position: absolute; z-index: -1; border-radius: 50%; background: currentColor; pointer-events: none; animation: m-ripple 600ms var(--m-ease) forwards; }
+@keyframes m-ripple { from { transform: translate(-50%, -50%) scale(0); opacity: 0.45; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+/* 7b one pill glides between navigation links */
+.m-nav { position: relative; isolation: isolate; display: flex; gap: 4px; }
+.m-nav > a { padding: 8px 14px; color: inherit; text-decoration: none; }
+.m-pill { position: absolute; z-index: -1; top: 0; left: 0; height: 100%; width: 100px; border-radius: 999px; transform-origin: left; opacity: 0; background: color-mix(in srgb, var(--m-primary) 16%, transparent); transition: transform 320ms var(--m-spring), opacity 180ms; }
+/* 7c success: a tick draws itself and confetti bursts. Show only after the server confirms. */
+.m-tick path { stroke-dasharray: 1; animation: m-tick 320ms var(--m-ease) 90ms both; }
+@keyframes m-tick { from { stroke-dashoffset: 1; } }
+.m-bit { position: fixed; z-index: 89; width: 6px; height: 9px; border-radius: 2px; pointer-events: none; animation: m-bit 900ms var(--m-ease) forwards; }
+@keyframes m-bit { to { translate: var(--dx) var(--dy); rotate: 200deg; opacity: 0; } }
+/* 7d accordion that opens to its real height, with a turning plus */
+.m-faq { interpolate-size: allow-keywords; }
+.m-faq summary { display: flex; justify-content: space-between; padding: 16px 0; cursor: pointer; font-weight: 700; list-style: none; }
+.m-faq summary::after { content: '+'; color: var(--m-primary); transition: rotate 0.35s; }
+.m-faq details[open] summary::after { rotate: 45deg; }
+.m-faq details { border-bottom: 1px solid var(--m-line); }
+.m-faq details::details-content { height: 0; overflow: clip; transition: height 0.4s, content-visibility 0.4s allow-discrete; }
+.m-faq details[open]::details-content { height: auto; }
+
+/* Sheen and lean are hover effects: keep them off touch screens. */
+@media (hover: hover) {
+  .m-btn:hover { box-shadow: 0 10px 28px -8px var(--m-primary); }
+  .m-btn:hover::before { transform: translateX(120%); transition: transform 620ms var(--m-ease); }
+}
+
+/* ================= Reduced motion: everything readable and still ================= */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important; transition: none !important; }
+  .m-scene { height: auto; }
+  .m-pin { position: static; height: auto; padding-block: 64px; }
+  [data-track] { flex-wrap: wrap; width: auto; }
+  .m-stack > * { position: static; }
+  .m-shots { display: block; }
+  .m-shots > [data-shot] { opacity: 1; scale: 1; margin-bottom: 12px; }
+  .m-screen, .m-tilt { transform: none; }
+  .m-bigword, .m-cursor, .m-peek { display: none; }
+  .m-frame > img { height: 100%; translate: none; }
+}
