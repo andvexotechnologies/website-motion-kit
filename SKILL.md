@@ -1,18 +1,22 @@
 ---
 name: website-motion-kit
 description: Build a complete, good-looking website from a short request - page plans, design presets, section styles and a starter page, plus 28 motion effects (section and page transitions, parallax, scroll animations, cursor interactions, media showcases, micro-interactions). Use this whenever someone asks to make, build, redesign or polish a website, landing page, portfolio, business site or product page, even from a one-line prompt, or says a site looks flat, plain or "needs animation".
+license: MIT
+compatibility: Any coding agent that can read and write project files. The optional check script needs Node.js, Playwright and an installed Chrome or Playwright browser.
 ---
 
 # Website motion kit
 
 Takes a short request to a finished site: plan, design, content, motion, check.
 
+File paths here are relative to the folder that holds this file.
+
 ## Workflow
 1. **Look first.** Read the project folder: existing code, logo, photos, copy, brand colours. An existing site keeps its framework and brand; use this kit for what it lacks.
 2. **Brief.** You need: what the business is, who visits, the one action they should take, pages wanted, real facts (name, contact, prices, hours), and a style or reference. Ask for what is missing in **one** message with a suggested answer for each. If the user wants it built straight away, or cannot be asked, choose sensibly, say what you assumed, and mark missing facts `[[like this]]`.
 3. **Plan.** Read `references/blueprints.md`, pick the page plan and preset, choose effects by number.
 4. **Build.** Read `references/design.md`. For a new plain site, copy `assets/motion.css`, `motion.js`, `site.css` and start from `template.html`. Take section markup from `references/sections.md`; `assets/demo.html` shows each effect running. In React or Next.js read `references/react-next.md`.
-5. **Check.** `node <skill-folder>/scripts/check.cjs index.html about.html --out shots` with every page listed (about 30 seconds a page, so allow a long timeout), fix what it reports, then look at the screenshots yourself and fix what looks weak: empty areas, cramped text, repetitive sections, poor contrast. If it cannot run, check by hand as listed at the end.
+5. **Check.** `node <skill-folder>/scripts/check.cjs index.html about.html --out shots` with every page listed (about 30 seconds a page, so allow a long timeout), fix what it reports, then look at the screenshots yourself and fix what looks weak: empty areas, cramped text, repetitive sections, poor contrast. If you cannot view images, say the look was not reviewed. If the script cannot run, check by hand as listed at the end, and say what you could not check.
 6. **Report.** What was built, what was assumed, every `[[fact]]` still needed, what is not connected (forms, payments, hosting). Publish or deploy only when asked.
 
 ## Files
