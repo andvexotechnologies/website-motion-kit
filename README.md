@@ -13,3 +13,7 @@ Then ask Claude Code to use `website-motion-kit` in your project. [SKILL.md](SKI
 ## See the effects
 
 Clone the repository and open `assets/demo.html` in a browser. You can also copy `assets/motion.css` and `assets/motion.js` into any site without Claude.
+
+## License
+
+[MIT](LICENSE)
